@@ -11,6 +11,34 @@ Update:
 
 # Mysterium Node Monitor pe ESP32
 
+#Update:
+### Logo colors are NOT inverted
+
+`mysterium_logo.h` contains the Mysterium logo as a 240 x 135 pixel
+RGB565 bitmap, stored in PROGMEM.
+
+IMPORTANT: The colors in this logo file are the original,
+non-inverted colors. I did NOT invert them.
+
+This is different from the color definitions in the main .ino sketch,
+where the colors ARE inverted on purpose, because my
+ESP32-2432S028 "China" CYD board has an ST7789 panel that displays
+colors inverted with the ILI9341 driver settings used in the sketch.
+
+So on my board the rest of the screen looks correct because of the
+inverted color definitions in the sketch, but this logo is shown
+with inverted colors, exactly as stored in `mysterium_logo.h`.
+
+If you have a normal ILI9341 CYD board, this logo will look correct
+as it is, with no change needed.
+
+If you have the same ST7789 "China" board as mine and you want the
+logo colors correct too, you must invert every pixel value in this
+bitmap yourself, or invert the display in the driver settings and
+then also change back all the inverted color definitions in the
+main sketch. Do not do only one of the two, or the rest of the
+screen will become inverted instead.
+
 Am facut un mic ecran dedicat pentru nodul meu Mysterium, ca sa nu mai stau sa intru mereu pe 【entity-Raspberry Pi¦canonical_name=Raspberry Pi】 sa verific castigurile.
 
 Ruleaza pe un ESP32 cu ecran - ala galben ieftin CYD (ESP32-2432S028).
