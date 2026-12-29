@@ -1,5 +1,8 @@
 # Mysterium-Node-Monitor-API-from-RPI
 Monitoring Myst earnings on an ESP32-CYD using data fetched via API from a Raspberry Pi.
+Update:
+<img width="471" height="590" alt="image" src="https://github.com/user-attachments/assets/cb7fa6fb-60dc-4be1-8cec-224f82af1039" />
+
 <img width="2160" height="3840" alt="IMG-20260927-WA0001" src="https://github.com/user-attachments/assets/eaf62c48-1a39-4e56-a2aa-61a611f845ce" />
 <img width="504" height="468" alt="Myst1" src="https://github.com/user-attachments/assets/13c16e44-63b3-454a-9cba-ca505a70c255" />
 <img width="506" height="592" alt="Myst2" src="https://github.com/user-attachments/assets/1fc42939-22b8-4a2a-990c-8959eb51cdd8" />
