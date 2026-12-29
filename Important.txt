@@ -1,0 +1,137 @@
+### Remote restart server (.py file) - how to set it up
+
+The Python file is a small Flask server running on the Raspberry Pi.
+It is used only for restarting the Mysterium node remotely from the
+ESP32 monitor, by pressing the restart button on the touchscreen.
+
+The ESP32 sends a POST request to:
+
+    http://<raspberry-pi-ip>:5001/restart-myst
+
+with this header:
+
+    X-Token: xxxxxxxxxxxxxxxxx
+
+If the token is correct, the Python server runs:
+
+    sudo /usr/local/bin/restart-myst.sh
+
+and replies:
+
+    {"ok": true, "message": "Mysterium restart OK"}
+
+If the token is wrong, it replies with 401 Unauthorized and does
+not restart anything.
+
+#### How to proceed
+
+1. Create the restart script on the Raspberry Pi:
+
+       sudo nano /usr/local/bin/restart-myst.sh
+
+   with this content:
+
+       #!/bin/bash
+       systemctl restart mysterium-node
+
+   Check first that your service is really called `mysterium-node`:
+
+       systemctl list-units | grep -i myst
+
+   If your service has a different name, use that name in the script.
+
+2. Make the script executable:
+
+       sudo chmod +x /usr/local/bin/restart-myst.sh
+
+3. Allow your user to run only this script with sudo, without a
+   password. The Python server cannot type a password.
+
+       sudo visudo -f /etc/sudoers.d/restart-myst
+
+   Add this line, replacing `<your-user>` with your Raspberry Pi
+   username:
+
+       <your-user> ALL=(root) NOPASSWD: /usr/local/bin/restart-myst.sh
+
+   Do not give passwordless sudo for all commands, only for this
+   one script.
+
+4. Install Flask on the Raspberry Pi:
+
+       sudo apt update
+       sudo apt install python3-flask
+
+5. Copy the Python file from this repository to the Raspberry Pi,
+   for example as:
+
+       ~/restart_myst_server.py
+
+6. Replace the token in the Python file:
+
+       TOKEN = "xxxxxxxxxxxxxxxxx"
+
+   with your own long, random token. Put exactly the same token
+   in the ESP32 sketch, in the `X-Token` header, and put your
+   Raspberry Pi local IP address in the ESP32 sketch.
+
+7. Test the Python server manually first:
+
+       python3 ~/restart_myst_server.py
+
+   Leave it running and, from another terminal or another computer
+   in the same local network, test it with:
+
+       curl -X POST -H "X-Token: your-real-token" \
+         http://<raspberry-pi-ip>:5001/restart-myst
+
+   You should receive:
+
+       {"ok": true, "message": "Mysterium restart OK"}
+
+   and the Mysterium node should restart. With a wrong token you
+   must receive 401 Unauthorized and nothing must restart.
+
+8. If the test works, make the Python server start automatically
+   at boot, with a systemd service. Create:
+
+       sudo nano /etc/systemd/system/restart-myst-server.service
+
+   with this content, replacing `<your-user>` and the path if you
+   saved the file somewhere else:
+
+       [Unit]
+       Description=Mysterium remote restart server
+       After=network.target
+
+       [Service]
+       User=<your-user>
+       ExecStart=/usr/bin/python3 /home/<your-user>/restart_myst_server.py
+       Restart=always
+       RestartSec=5
+
+       [Install]
+       WantedBy=multi-user.target
+
+   Then enable and start it:
+
+       sudo systemctl daemon-reload
+       sudo systemctl enable --now restart-myst-server
+       systemctl status restart-myst-server
+
+9. Only after this works from curl, test the restart button on
+   the ESP32 monitor.
+
+#### Important
+
+- The token shown here as `xxxxxxxxxxxxxxxxx` is not the real token.
+  Never publish your real token on GitHub.
+- The Python file alone does not restart the node. It only calls
+  `/usr/local/bin/restart-myst.sh`, so that script must exist and
+  must work first. Test it manually with:
+
+      sudo /usr/local/bin/restart-myst.sh
+
+- Port 5001 is for local network use only. Do NOT forward port 5001
+  in your router and do not expose this server to the Internet.
+  Anyone who can reach it and knows the token can restart your node.
