@@ -10,7 +10,7 @@ Update:
 <img width="507" height="749" alt="Myst3" src="https://github.com/user-attachments/assets/0cb80fd6-d67c-43b5-b174-46079ae2cf1c" />
 
 # Mysterium Node Monitor pe ESP32
-
+------------
 #Update:
 ### Logo colors are NOT inverted
 
@@ -38,6 +38,7 @@ bitmap yourself, or invert the display in the driver settings and
 then also change back all the inverted color definitions in the
 main sketch. Do not do only one of the two, or the rest of the
 screen will become inverted instead.
+-----------
 
 Am facut un mic ecran dedicat pentru nodul meu Mysterium, ca sa nu mai stau sa intru mereu pe 【entity-Raspberry Pi¦canonical_name=Raspberry Pi】 sa verific castigurile.
 
